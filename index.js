@@ -34,13 +34,9 @@ app.get('/api/genres/:id', (req, res) => {
 });
 
 app.post('/api/genres', (req, res) => {
-    const schema = joi.object({
-        genre: joi.string().min(3).required()
-    });
+    const { error } = validationgenre(req.body);
 
-    const result = schema.validate(req.body);
-
-    if (result.error) return res.status(400).send(result.error.details[0].message);
+    if (error) return res.status(400).send(error.details[0].message);
 
     const genre = {
         id: genres.length + 1,
@@ -55,13 +51,9 @@ app.put('/api/genres/:id', (req, res) => {
     const genre = genres.find(g => g.id === parseInt(req.params.id));
     if (!genre) return res.status(404).send('The genre with the given ID was not found.');
 
-    const schema = joi.object({
-        genre: joi.string().min(3).required()
-    });
+    const { error } = validationgenre(req.body);
 
-    const result = schema.validate(req.body);
-
-    if (result.error) return res.status(400).send(result.error.details[0].message);
+    if (error) return res.status(400).send(error.details[0].message);
 
     genre.genre = req.body.genre;
     res.send(genre);
@@ -76,6 +68,14 @@ app.delete('/api/genres/:id', (req, res) => {
 
     res.send(genre);
 });
+
+function validationgenre(genre) {
+    const schema = joi.object({
+        genre: joi.string().min(3).required()
+    });
+
+    return schema.validate(genre);
+}
 
 const port = process.env.PORT || 3000;
 app.listen(3000, () => console.log(`Listening port ${port}...`));
