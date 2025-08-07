@@ -27,7 +27,7 @@ app.get('/api/genres', (req, res) => {
 });
 
 app.get('/api/genres/:id', (req, res) => {
-    const genre = genres.find(g => g.id === req.params.id);
+    const genre = genres.find(g => g.id === parseInt(req.params.id));
     if (!genre) return res.status(404).send('The genre with the given ID was not found.');
     
     res.send(genre);
@@ -48,6 +48,22 @@ app.post('/api/genres', (req, res) => {
     };
 
     genres.push(genre);
+    res.send(genre);
+});
+
+app.put('/api/genres/:id', (req, res) => {
+    const genre = genres.find(g => g.id === parseInt(req.params.id));
+    if (!genre) return res.status(404).send('The genre with the given ID was not found.');
+
+    const schema = joi.object({
+        genre: joi.string().min(3).required()
+    });
+
+    const result = schema.validate(req.body);
+
+    if (result.error) return res.status(400).send(result.error.details[0].message);
+
+    genre.genre = req.body.genre;
     res.send(genre);
 });
 
