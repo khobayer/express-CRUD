@@ -1,6 +1,8 @@
 const express = require('express');
+const joi = require('joi');
 
 const app = express();
+
 app.use(express.json());
 
 const genres = [
@@ -29,6 +31,10 @@ app.get('/api/genres/:id', (req, res) => {
     if (!genre) return res.status(404).send('The genre with the given ID was not found.');
     
     res.send(genre);
+});
+
+app.post('/api/genres', (req, res) => {
+
 });
 
 const port = process.env.PORT || 3000;
