@@ -34,7 +34,21 @@ app.get('/api/genres/:id', (req, res) => {
 });
 
 app.post('/api/genres', (req, res) => {
+    const schema = joi.object({
+        genre: joi.string().min(3).required()
+    });
 
+    const result = schema.validate(req.body);
+
+    if (result.error) return res.status(400).send(result.error.details[0].message);
+
+    const genre = {
+        id: genres.length + 1,
+        genre: req.body.genre
+    };
+
+    genres.push(genre);
+    res.send(genre);
 });
 
 const port = process.env.PORT || 3000;
